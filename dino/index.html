@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Dino Runner de Shadow Bot. Salta obstáculos y supera tu récord.">
+  <title>Dino Runner · Shadow Bot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><span class="brand-mark">🌑</span><div><p class="eyebrow">SHADOW BOT ARCADE</p><h1>Dino Runner</h1></div><span class="pill">JUEGO</span></header>
+    <section class="game-card" aria-label="Dino Runner">
+      <div class="scoreline"><span>RÉCORD <b id="best">0</b></span><span>PUNTOS <b id="score">0</b></span></div>
+      <div class="stage" id="stage">
+        <canvas id="game" width="900" height="300" aria-label="Juego del dinosaurio. Toca o presiona espacio para saltar."></canvas>
+        <div class="overlay" id="overlay"><div class="overlay-box"><div class="dino-icon">🦖</div><h2 id="overlay-title">¡A correr!</h2><p id="overlay-text">Salta los obstáculos y consigue el mayor puntaje.</p><button id="start" type="button">EMPEZAR</button></div></div>
+      </div>
+      <div class="controls"><span>⌨️ <kbd>ESPACIO</kbd> o <kbd>↑</kbd> para saltar</span><span>📱 Toca la pantalla</span></div>
+    </section>
+    <footer><span>Tu récord se guarda en este dispositivo.</span><span>Hecho para Shadow Bot</span></footer>
+  </main>
+  <script src="game.js" defer></script>
+</body>
+</html>
