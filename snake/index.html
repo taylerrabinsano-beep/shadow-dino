@@ -42,12 +42,69 @@ function step(){dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h
 function end(){haptic([55,35,100]);stopMusic();mode='over';sync(best);$('nameForm').hidden=false;$('emoji').textContent='💥';$('title').textContent='¡FIN DEL JUEGO!';$('message').textContent='Hiciste '+score+' puntos. Nivel '+level+' · Récord local: '+best+'.';$('start').textContent='JUGAR OTRA VEZ';$('overlay').hidden=false}
 function pause(){if(mode==='running'){cancelAnimationFrame(raf);stopMusic();mode='paused';$('emoji').textContent='⏸️';$('title').textContent='PAUSA';$('message').textContent='Cuando quieras, sigue la partida.';$('nameForm').hidden=true;$('start').textContent='CONTINUAR';$('overlay').hidden=false;$('pause').textContent='▶';$('pause').setAttribute('aria-label','Continuar')}else if(mode==='paused'){mode='running';$('overlay').hidden=true;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');last=0;music();raf=requestAnimationFrame(frame)}}
 function draw(){
- ctx.clearRect(0,0,360,540);const bg=ctx.createLinearGradient(0,0,360,540);bg.addColorStop(0,'#0c1730');bg.addColorStop(1,'#091424');ctx.fillStyle=bg;ctx.fillRect(0,0,360,540);
- ctx.strokeStyle='#a9c8ff0b';ctx.lineWidth=1;for(let x=cell;x<360;x+=cell){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,540);ctx.stroke()}for(let y=cell;y<540;y+=cell){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(360,y);ctx.stroke()}
- const fx=food.x*cell+9,fy=food.y*cell+9,pulse=1+Math.sin(performance.now()/170)*.07;ctx.save();ctx.shadowColor='#ff638a';ctx.shadowBlur=18;ctx.fillStyle='#ff668a';ctx.beginPath();ctx.arc(fx,fy,6.8*pulse,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffd0da';ctx.beginPath();ctx.arc(fx-2,fy-2,1.8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#9cffba';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx,fy-6);ctx.quadraticCurveTo(fx+2,fy-11,fx+6,fy-9);ctx.stroke();ctx.restore();
- if(snake.length>1){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#207a78';ctx.lineWidth=13;ctx.shadowColor='#36e0c0';ctx.shadowBlur=10;ctx.beginPath();snake.forEach((s,i)=>{const x=s.x*cell+9,y=s.y*cell+9;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.restore()}
- snake.forEach((s,i)=>{const x=s.x*cell+9,y=s.y*cell+9,r=i===0?8.2:6.3,g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);if(i===0){g.addColorStop(0,'#d5fff0');g.addColorStop(.42,'#71f5d0');g.addColorStop(1,'#2ac49d')}else{g.addColorStop(0,i%2?'#70edcf':'#5bdabf');g.addColorStop(1,i%2?'#239f93':'#238e83')}ctx.save();ctx.shadowColor=i===0?'#71f5d0':'#23d5b4';ctx.shadowBlur=i===0?16:7;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();if(i>1&&i%3===0){ctx.fillStyle='#c5fff026';ctx.beginPath();ctx.arc(x-1,y-1,1.4,0,Math.PI*2);ctx.fill()}});
- if(snake.length){const h=snake[0],cx=h.x*cell+9,cy=h.y*cell+9,forward={x:dir.x,y:dir.y},side={x:-dir.y,y:dir.x};ctx.fillStyle='#102641';for(const sign of [-1,1]){const ex=cx+forward.x*3+side.x*3.3*sign,ey=cy+forward.y*3+side.y*3.3*sign;ctx.beginPath();ctx.arc(ex,ey,1.75,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-.45,ey-.55,.55,0,Math.PI*2);ctx.fill();ctx.fillStyle='#102641'}ctx.strokeStyle='#1c655b';ctx.lineWidth=1.25;ctx.lineCap='round';ctx.beginPath();if(dir.x){ctx.moveTo(cx+dir.x*5,cy-2);ctx.quadraticCurveTo(cx+dir.x*6,cy,cx+dir.x*5,cy+2)}else{ctx.moveTo(cx-2,cy+dir.y*5);ctx.quadraticCurveTo(cx,cy+dir.y*6,cx+2,cy+dir.y*5)}ctx.stroke()}
+  ctx.clearRect(0,0,360,540);
+  const bg=ctx.createLinearGradient(0,0,360,540);
+  bg.addColorStop(0,'#111936');bg.addColorStop(.5,'#0e1c31');bg.addColorStop(1,'#071926');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,360,540);
+  // Tablero discreto tipo arcade, sin competir con el personaje.
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    if((x+y)%2===0){ctx.fillStyle='#91e9ec0a';ctx.fillRect(x*cell,y*cell,cell,cell)}
+  }
+  const fx=food.x*cell+9,fy=food.y*cell+9;
+  const pulse=1+Math.sin(performance.now()/280)*.06;
+  ctx.save();ctx.translate(fx,fy);ctx.scale(pulse,pulse);
+  ctx.shadowColor='#ff688e';ctx.shadowBlur=14;
+  const berry=ctx.createRadialGradient(-2,-3,1,0,0,8);
+  berry.addColorStop(0,'#ffe1da');berry.addColorStop(.34,'#ff8098');berry.addColorStop(1,'#ce365d');
+  ctx.fillStyle=berry;ctx.strokeStyle='#4c213d';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(0,0,6.6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='#a0ffd1';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-6);ctx.quadraticCurveTo(2,-10,5,-8);ctx.stroke();ctx.restore();
+  if(!snake.length)return;
+
+  // El cuerpo es una sola línea continua, no una fila de bolitas.
+  const points=snake.slice().reverse().map(p=>({x:p.x*cell+9,y:p.y*cell+9}));
+  const traceBody=()=>{
+    ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+    for(let i=1;i<points.length-1;i++){
+      const midX=(points[i].x+points[i+1].x)/2,midY=(points[i].y+points[i+1].y)/2;
+      ctx.quadraticCurveTo(points[i].x,points[i].y,midX,midY);
+    }
+    if(points.length>1){const p=points[points.length-1];ctx.lineTo(p.x,p.y)}
+  };
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  if(points.length>1){
+    ctx.shadowColor='#4df4c6';ctx.shadowBlur=9;
+    ctx.strokeStyle='#063c3e';ctx.lineWidth=17;traceBody();ctx.stroke();
+    ctx.shadowBlur=0;
+    const body=ctx.createLinearGradient(0,0,0,540);body.addColorStop(0,'#6cffd0');body.addColorStop(.5,'#38d7ad');body.addColorStop(1,'#1ba886');
+    ctx.strokeStyle=body;ctx.lineWidth=13.5;traceBody();ctx.stroke();
+    ctx.strokeStyle='#b8ffeb72';ctx.lineWidth=3.2;traceBody();ctx.stroke();
+    // Pequenas escamas transparentes conservan la silueta lisa.
+    for(let i=1;i<points.length-1;i+=2){
+      const p=points[i];ctx.fillStyle='#e4fff35c';ctx.beginPath();ctx.arc(p.x,p.y,1.15,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Cabeza expresiva que gira con la dirección; ojos blancos, pupilas y lengua.
+  const h=snake[0],cx=h.x*cell+9,cy=h.y*cell+9;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.atan2(dir.y,dir.x));
+  // La lengua se mantiene corta para no tapar celdas vecinas.
+  ctx.strokeStyle='#ff7aa0';ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6.5,0);ctx.lineTo(10,0);ctx.moveTo(10,0);ctx.lineTo(11.5,-1.7);ctx.moveTo(10,0);ctx.lineTo(11.5,1.7);ctx.stroke();
+  const face=ctx.createLinearGradient(-8,-8,8,8);face.addColorStop(0,'#aaffdf');face.addColorStop(.55,'#59e5ba');face.addColorStop(1,'#1aab87');
+  ctx.shadowColor='#52efd0';ctx.shadowBlur=12;ctx.fillStyle=face;ctx.strokeStyle='#073a3a';ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.ellipse(0,0,8.1,8.4,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  // Dos ojos ovalados y brillantes; las pupilas siempre miran hacia adelante.
+  for(const ey of [-3.4,3.4]){
+    ctx.fillStyle='#f6fff9';ctx.strokeStyle='#164b49';ctx.lineWidth=.65;
+    ctx.beginPath();ctx.ellipse(2.6,ey,2.65,2.85,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#183c3c';ctx.beginPath();ctx.arc(3.35,ey,1.35,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(3.75,ey-.45,.48,0,Math.PI*2);ctx.fill();
+  }
+  // Mechón de luz y mejillas suaves dan personalidad sin usar sprites externos.
+  ctx.strokeStyle='#e9fff6a8';ctx.lineWidth=1.15;ctx.beginPath();ctx.arc(-2,-1,5.4,Math.PI*1.05,Math.PI*1.55);ctx.stroke();
+  ctx.fillStyle='#ff9aa783';ctx.beginPath();ctx.ellipse(-1,6,1.6,.85,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
 }
 function frame(now){if(mode!=='running')return;if(!last)last=now;const dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;const interval=Math.max(.065,.16-(level-1)*.009-score*.00015);while(acc>=interval&&mode==='running'){step();acc-=interval}draw();if(mode==='running')raf=requestAnimationFrame(frame)}
 for(const [id,x,y] of [['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();turn(x,y)});$('start').addEventListener('click',()=>{if(mode==='paused')pause();else reset()});$('pause').addEventListener('click',pause);$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊':'🔇';$('sound').setAttribute('aria-label',soundOn?'Silenciar música':'Activar música');if(soundOn&&mode==='running')music();else stopMusic()});let touch=null;$('board').addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY}});$('board').addEventListener('pointerup',e=>{if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>18){if(Math.abs(dx)>Math.abs(dy))turn(dx>0?1:-1,0);else turn(0,dy>0?1:-1)}touch=null});window.addEventListener('keydown',e=>{if(e.target&&((e.target.closest&&e.target.closest('input,textarea,select,[contenteditable=true]'))||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)))return;const keys={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};if(keys[e.code]&&mode==='running'){e.preventDefault();turn(...keys[e.code])}if(e.code==='KeyP'&&mode==='running')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='running')pause()});$('playerName').addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.stopPropagation()});draw()})();
