@@ -23,6 +23,19 @@ header{filter:drop-shadow(0 4px 16px rgba(105,149,255,.16))}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8cefff;outline-offset:3px}
 @keyframes shadow-arrive{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* SHADOW ARCADE · shared controls pass */
+:root{--sa-glow:rgba(121,174,255,.26);--sa-focus:#94f5ff}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sa-focus,#94f5ff)!important;outline-offset:3px!important}
+.ctrl,.control,.tool,.icon,.sound,.smallbtn,.primary,.go{position:relative;overflow:hidden;transition:transform .14s ease,filter .14s ease,box-shadow .14s ease,border-color .14s ease!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ctrl,.control{box-shadow:0 5px 0 rgba(5,9,24,.72),0 9px 18px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.1)!important}
+.ctrl:active,.control:active,.tool:active,.icon:active,.sound:active,.smallbtn:active,.primary:active,.go:active{transform:translateY(2px) scale(.97)!important;filter:brightness(1.15)}
+.ctrl:hover,.control:hover,.tool:hover,.icon:hover,.sound:hover,.smallbtn:hover,.primary:hover,.go:hover{border-color:#a2efff;filter:brightness(1.08);box-shadow:0 0 22px var(--sa-glow),inset 0 1px rgba(255,255,255,.12)}
+.stat,.board,.track,.stage,.board-wrap{box-shadow:0 14px 36px rgba(0,0,0,.32),0 0 26px rgba(110,134,255,.12),inset 0 1px rgba(255,255,255,.05)}
+.overlay{backdrop-filter:blur(10px) saturate(1.15)}
+@media(max-width:380px){.controls{gap:6px!important}.ctrl,.control{min-height:50px}.tool,.icon,.sound{min-width:42px;min-height:42px}}
+@media(prefers-reduced-motion:reduce){.ctrl,.control,.tool,.icon,.sound,.smallbtn,.primary,.go{transition:none!important}}
 </style>
 </head>
 <body>
